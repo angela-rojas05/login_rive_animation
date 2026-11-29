@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:rive/rive.dart';
 
 import 'dart:async';
 
 //5.1 Importar Firebase Auth y la pantalla de productos
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'products_screen.dart';
 import 'signup_screen.dart';
 
@@ -36,6 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   //5.2 Variable para mostrar el CircularProgressIndicator mientras carga
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
 
   void _showGlobalError() {
     if (!mounted) return;
@@ -106,6 +109,80 @@ class _LoginScreenState extends State<LoginScreen> {
       });
       _trigFail?.fire();
       _showGlobalError();
+    }
+  }
+
+  // Hito 2 - C (h2-8): Inicio de sesión con Google integrado al flujo del osito
+  Future<void> _onGoogleLogin() async {
+    FocusScope.of(context).unfocus();
+    _typingDebounce?.cancel();
+    _isChecking?.change(false);
+    _isHandsUp?.change(false);
+    _numLook?.value = 50.0;
+
+    setState(() {
+      _isGoogleLoading = true;
+    });
+
+    try {
+      if (kIsWeb) {
+        await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider());
+      } else {
+        final GoogleSignIn googleSignIn = GoogleSignIn();
+        // Forzar selector de cuenta para poder elegir cualquier cuenta de Google en la demo
+        await googleSignIn.signOut();
+        final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+
+        if (googleUser == null) {
+          // El usuario canceló la selección de cuenta
+          if (!mounted) return;
+          setState(() {
+            _isGoogleLoading = false;
+          });
+          return;
+        }
+
+        final GoogleSignInAuthentication googleAuth =
+            await googleUser.authentication;
+        final OAuthCredential credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+
+        await FirebaseAuth.instance.signInWithCredential(credential);
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _isGoogleLoading = false;
+      });
+
+      // El osito celebra y después de 2 segundos navega al catálogo
+      _trigSuccess?.fire();
+      await Future.delayed(const Duration(seconds: 2));
+
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const ProductsScreen()),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isGoogleLoading = false;
+      });
+      _trigFail?.fire();
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text(
+              'No se pudo iniciar sesión con Google. Verifica tu configuración en Firebase.',
+            ),
+            backgroundColor: Colors.red.shade700,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
     }
   }
 
@@ -362,7 +439,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   textColor: Colors.white,
-                  onPressed: _onLogin,
+                  onPressed: (_isLoading || _isGoogleLoading) ? null : _onLogin,
                   //5.9 Mostrar CircularProgressIndicator si está cargando, o el texto Iniciar sesión
                   child: _isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
@@ -371,7 +448,43 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextStyle(color: Colors.white),
                         ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+                // Hito 2 - C (h2-8): Botón "Continuar con Google"
+                SizedBox(
+                  width: size.width,
+                  height: 50,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: Colors.grey.shade400),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: (_isLoading || _isGoogleLoading)
+                        ? null
+                        : _onGoogleLogin,
+                    icon: _isGoogleLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(
+                            Icons.g_mobiledata_rounded,
+                            size: 30,
+                            color: Colors.red,
+                          ),
+                    label: const Text(
+                      'Continuar con Google',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 SizedBox(
                   width: size.width,
                   child: Row(
