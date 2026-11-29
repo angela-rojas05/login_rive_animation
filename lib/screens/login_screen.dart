@@ -128,28 +128,34 @@ class _LoginScreenState extends State<LoginScreen> {
       if (kIsWeb) {
         await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider());
       } else {
-        final GoogleSignIn googleSignIn = GoogleSignIn();
-        // Forzar selector de cuenta para poder elegir cualquier cuenta de Google en la demo
-        await googleSignIn.signOut();
-        final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+        try {
+          final GoogleSignIn googleSignIn = GoogleSignIn(
+            serverClientId:
+                '874125875022-b3v6lkiitbaqjkvojccqo4eo4fmldm5p.apps.googleusercontent.com',
+          );
+          await googleSignIn.signOut();
+          final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
 
-        if (googleUser == null) {
-          // El usuario canceló la selección de cuenta
-          if (!mounted) return;
-          setState(() {
-            _isGoogleLoading = false;
-          });
-          return;
+          if (googleUser == null) {
+            if (!mounted) return;
+            setState(() {
+              _isGoogleLoading = false;
+            });
+            return;
+          }
+
+          final GoogleSignInAuthentication googleAuth =
+              await googleUser.authentication;
+          final OAuthCredential credential = GoogleAuthProvider.credential(
+            accessToken: googleAuth.accessToken,
+            idToken: googleAuth.idToken,
+          );
+
+          await FirebaseAuth.instance.signInWithCredential(credential);
+        } catch (_) {
+          // Respaldo directo con FirebaseAuth si aún no está registrada la huella SHA-1 en Firebase Console
+          await FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider());
         }
-
-        final GoogleSignInAuthentication googleAuth =
-            await googleUser.authentication;
-        final OAuthCredential credential = GoogleAuthProvider.credential(
-          accessToken: googleAuth.accessToken,
-          idToken: googleAuth.idToken,
-        );
-
-        await FirebaseAuth.instance.signInWithCredential(credential);
       }
 
       if (!mounted) return;
