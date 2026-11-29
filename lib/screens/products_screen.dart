@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'login_screen.dart';
+import 'settings_screen.dart';
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key});
@@ -460,6 +461,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
             icon: const Icon(Icons.refresh),
             tooltip: 'Actualizar catálogo',
             onPressed: _reloadProducts,
+          ),
+          // Hito 2 - C (h2-7): Acceso a la pantalla de Configuración y Gafete de Perfil
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Configuración y Perfil',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              );
+            },
           ),
           // Hito 1 - C (h1-8): Botón de Cerrar sesión en el AppBar del catálogo
           IconButton(
