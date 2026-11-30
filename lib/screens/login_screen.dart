@@ -183,7 +183,9 @@ class _LoginScreenState extends State<LoginScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Error Google Sign-In: $e'),
+            content: const Text(
+              'No se pudo iniciar sesión con Google. Inténtalo de nuevo.',
+            ),
             backgroundColor: Colors.red.shade700,
             behavior: SnackBarBehavior.floating,
           ),
@@ -380,7 +382,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
-                    hintText: "email@ejemplo.com",
+                    labelText: "Correo electrónico",
+                    hintText: "correo@ejemplo.com",
                     prefixIcon: const Icon(Icons.email),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -401,7 +404,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                   obscureText: _isObscure,
                   decoration: InputDecoration(
-                    hintText: "Password",
+                    labelText: "Contraseña",
+                    hintText: "Ingresa tu contraseña",
                     prefixIcon: const Icon(Icons.lock),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -423,7 +427,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: TextButton(
                     onPressed: _showForgotPasswordDialog,
                     child: const Text(
-                      "Forgot password?",
+                      "¿Olvidaste tu contraseña?",
                       style: TextStyle(color: Colors.blue),
                     ),
                   ),
@@ -493,8 +497,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(
                   width: size.width,
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text("Don't have an account?"),
+                      const Text("¿No tienes una cuenta?"),
                       TextButton(
                         onPressed: () {
                           // Hito 1 - B (h1-4): Navegar a SignUpScreen con Navigator.push
@@ -506,7 +511,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           );
                         },
                         child: const Text(
-                          "Sign up",
+                          "Regístrate",
                           style: TextStyle(
                             color: Colors.blue,
                             fontWeight: FontWeight.bold,
