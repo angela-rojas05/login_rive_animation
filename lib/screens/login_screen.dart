@@ -173,6 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
         MaterialPageRoute(builder: (_) => const ProductsScreen()),
       );
     } catch (e) {
+      debugPrint('Error Google Sign-In: $e');
       if (!mounted) return;
       setState(() {
         _isGoogleLoading = false;
@@ -182,9 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: const Text(
-              'No se pudo iniciar sesión con Google. Verifica tu configuración en Firebase.',
-            ),
+            content: Text('Error Google Sign-In: $e'),
             backgroundColor: Colors.red.shade700,
             behavior: SnackBarBehavior.floating,
           ),
