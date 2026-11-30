@@ -47,7 +47,8 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Firebase credentials (No subir llaves al repositorio)
+# Firebase & Supabase credentials (No subir llaves al repositorio)
 lib/firebase_options.dart
+lib/supabase_options.dart
 **/google-services.json
 **/GoogleService-Info.plist

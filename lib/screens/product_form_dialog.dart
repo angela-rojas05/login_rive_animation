@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'product_service.dart';
 
 /// Diálogo reutilizable para Crear (POST) o Editar (PUT) un producto.
@@ -25,6 +26,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   String? _formError;
   bool _isSaving = false;
+  bool _isUploadingImage = false;
+  final ImagePicker _picker = ImagePicker();
 
   bool get _isEditing => widget.product != null;
 
@@ -52,6 +55,39 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     _stockCtrl.dispose();
     _imageUrlCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickAndUploadImage() async {
+    try {
+      final XFile? picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+      );
+      if (picked == null) return;
+
+      setState(() {
+        _formError = null;
+        _isUploadingImage = true;
+      });
+
+      final bytes = await picked.readAsBytes();
+      final publicUrl = await widget.productService.uploadProductImage(
+        bytes,
+        picked.name,
+      );
+
+      if (!mounted) return;
+      setState(() {
+        _imageUrlCtrl.text = publicUrl;
+        _isUploadingImage = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isUploadingImage = false;
+        _formError = e.toString().replaceAll('Exception: ', '');
+      });
+    }
   }
 
   Future<void> _onSubmit() async {
@@ -194,6 +230,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             const SizedBox(height: 12),
             TextField(
               controller: _imageUrlCtrl,
+              onChanged: (_) => setState(() {}),
               keyboardType: TextInputType.url,
               decoration: InputDecoration(
                 labelText: 'URL de imagen (Supabase)',
@@ -204,12 +241,46 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 ),
               ),
             ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: (_isSaving || _isUploadingImage)
+                    ? null
+                    : _pickAndUploadImage,
+                icon: _isUploadingImage
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.photo_library_outlined),
+                label: Text(
+                  _isUploadingImage
+                      ? 'Subiendo a Supabase...'
+                      : 'Elegir foto de galería y subir',
+                ),
+              ),
+            ),
+            if (_imageUrlCtrl.text.trim().isNotEmpty) ...[
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.network(
+                  _imageUrlCtrl.text.trim(),
+                  height: 100,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
+            ],
           ],
         ),
       ),
       actions: [
         TextButton(
-          onPressed: _isSaving
+          onPressed: (_isSaving || _isUploadingImage)
               ? null
               : () {
                   FocusScope.of(context).unfocus();
@@ -218,7 +289,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
           child: const Text('Cancelar'),
         ),
         ElevatedButton(
-          onPressed: _isSaving ? null : _onSubmit,
+          onPressed: (_isSaving || _isUploadingImage) ? null : _onSubmit,
           child: _isSaving
               ? const SizedBox(
                   width: 18,

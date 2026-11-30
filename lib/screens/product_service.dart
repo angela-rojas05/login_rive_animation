@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
+import '../supabase_options.dart';
 
 /// Servicio encargado de toda la comunicación HTTP (CRUD) con Spring Boot.
 class ProductService {
@@ -87,6 +89,57 @@ class ProductService {
         'No se pudo eliminar (puede tener compras asociadas en la BD).',
       );
     }
+  }
+
+  /// Subir imagen seleccionada desde la galería al bucket público de Supabase Storage
+  Future<String> uploadProductImage(
+    Uint8List bytes,
+    String originalFileName,
+  ) async {
+    if (supabaseUrl.contains('PEGAR_') || supabaseAnonKey.contains('PEGAR_')) {
+      throw Exception(
+        'Configura supabaseUrl y supabaseAnonKey en lib/supabase_options.dart',
+      );
+    }
+
+    final cleanBaseUrl = supabaseUrl.endsWith('/')
+        ? supabaseUrl.substring(0, supabaseUrl.length - 1)
+        : supabaseUrl;
+
+    final lowerName = originalFileName.toLowerCase();
+    String ext = 'jpg';
+    String contentType = 'image/jpeg';
+    if (lowerName.endsWith('.png')) {
+      ext = 'png';
+      contentType = 'image/png';
+    } else if (lowerName.endsWith('.webp')) {
+      ext = 'webp';
+      contentType = 'image/webp';
+    }
+
+    final fileName = 'prod_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    final uploadUri = Uri.parse(
+      '$cleanBaseUrl/storage/v1/object/$supabaseBucket/$fileName',
+    );
+
+    final response = await http.post(
+      uploadUri,
+      headers: {
+        'apikey': supabaseAnonKey,
+        'Authorization': 'Bearer $supabaseAnonKey',
+        'Content-Type': contentType,
+        'x-upsert': 'true',
+      },
+      body: bytes,
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception(
+        'Error al subir a Supabase (${response.statusCode}): verifica la política INSERT del bucket "$supabaseBucket".',
+      );
+    }
+
+    return '$cleanBaseUrl/storage/v1/object/public/$supabaseBucket/$fileName';
   }
 
   /// Helpers de formato para mostrar datos limpios en la UI
