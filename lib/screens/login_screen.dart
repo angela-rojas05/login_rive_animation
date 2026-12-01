@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:rive/rive.dart';
+import 'package:rive/rive.dart' hide LinearGradient;
 
 import 'dart:async';
 
@@ -331,198 +331,239 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
     return Scaffold(
-      body: SingleChildScrollView(
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.0),
-            child: Column(
-              children: [
-                SizedBox(
-                  width: size.width,
-                  height: 200,
-                  child: RiveAnimation.asset(
-                    'assets/login-bear-animation.riv',
-                    stateMachines: ['Login Machine'],
-                    onInit: (artboard) {
-                      _controller = StateMachineController.fromArtboard(
-                        artboard,
-                        'Login Machine',
-                      );
-                      if (_controller == null) return;
-                      artboard.addController(_controller!);
-                      _isChecking = _controller?.findSMI('isChecking');
-                      _isHandsUp = _controller?.findSMI('isHandsUp');
-                      _trigSuccess = _controller?.findSMI('trigSuccess');
-                      _trigFail = _controller?.findSMI('trigFail');
-                      _numLook = _controller?.findSMI('numLook');
-                    },
-                  ),
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+          child: Column(
+            children: [
+              // Espacio superior reservado para personaje ilustrado interactivo (osito 2D)
+              Container(
+                width: 175,
+                height: 175,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: emailCtrl,
-                  focusNode: _emailFocusNode,
-                  onChanged: (value) {
-                    if (_isHandsUp != null) {
-                      //_isHandsUp!.change(false);
-                    }
-                    if (_isChecking != null) {
-                      _isChecking!.change(true);
-                      final look = (value.length / 70.0 * 100).clamp(
-                        0.0,
-                        100.0,
-                      );
-                      _numLook?.value = look;
-                      _typingDebounce?.cancel();
-                      _typingDebounce = Timer(const Duration(seconds: 3), () {
-                        if (!mounted) return;
-                        _isChecking?.change(false);
-                      });
-                    }
+                clipBehavior: Clip.antiAlias,
+                child: RiveAnimation.asset(
+                  'assets/login-bear-animation.riv',
+                  stateMachines: ['Login Machine'],
+                  onInit: (artboard) {
+                    _controller = StateMachineController.fromArtboard(
+                      artboard,
+                      'Login Machine',
+                    );
+                    if (_controller == null) return;
+                    artboard.addController(_controller!);
+                    _isChecking = _controller?.findSMI('isChecking');
+                    _isHandsUp = _controller?.findSMI('isHandsUp');
+                    _trigSuccess = _controller?.findSMI('trigSuccess');
+                    _trigFail = _controller?.findSMI('trigFail');
+                    _numLook = _controller?.findSMI('numLook');
                   },
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: "Correo electrónico",
-                    hintText: "correo@ejemplo.com",
-                    prefixIcon: const Icon(Icons.email),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
                 ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: passwordCtrl,
-                  focusNode: _passwordFocusNode,
-                  onChanged: (value) {
-                    if (_isHandsUp != null) {
-                      _isHandsUp!.change(true);
-                    }
-                    if (_isChecking != null) {
-                      //_isChecking!.change(false);
-                    }
-                  },
-                  obscureText: _isObscure,
-                  decoration: InputDecoration(
-                    labelText: "Contraseña",
-                    hintText: "Ingresa tu contraseña",
-                    prefixIcon: const Icon(Icons.lock),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _isObscure ? Icons.visibility : Icons.visibility_off,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _isObscure = !_isObscure;
-                        });
-                      },
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'BodegaPro',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0F172A),
+                  letterSpacing: -0.25,
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: _showForgotPasswordDialog,
-                    child: const Text(
-                      "¿Olvidaste tu contraseña?",
-                      style: TextStyle(color: Colors.blue),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'Control de almacén e inventario',
+                style: TextStyle(fontSize: 13.5, color: Color(0xFF64748B)),
+              ),
+              const SizedBox(height: 18),
+              // Tarjeta blanca limpia con borde sutil #E2E8F0
+              Container(
+                width: size.width,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
                     ),
-                  ),
+                  ],
                 ),
-                SizedBox(
-                  width: size.width,
-                  child: const Text(
-                    "Al iniciar sesión, aceptas nuestras políticas de privacidad y términos de servicio.",
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                MaterialButton(
-                  minWidth: size.width,
-                  height: 50,
-                  color: Colors.blue,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  textColor: Colors.white,
-                  onPressed: (_isLoading || _isGoogleLoading) ? null : _onLogin,
-                  //5.9 Mostrar CircularProgressIndicator si está cargando, o el texto Iniciar sesión
-                  child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text(
-                          "Iniciar sesión",
-                          style: TextStyle(color: Colors.white),
-                        ),
-                ),
-                const SizedBox(height: 12),
-                // Hito 2 - C (h2-8): Botón "Continuar con Google"
-                SizedBox(
-                  width: size.width,
-                  height: 50,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: Colors.grey.shade400),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: (_isLoading || _isGoogleLoading)
-                        ? null
-                        : _onGoogleLogin,
-                    icon: _isGoogleLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(
-                            Icons.g_mobiledata_rounded,
-                            size: 30,
-                            color: Colors.red,
-                          ),
-                    label: const Text(
-                      'Continuar con Google',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Iniciar sesión',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: Color(0xFF0F172A),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: size.width,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text("¿No tienes una cuenta?"),
-                      TextButton(
-                        onPressed: () {
-                          // Hito 1 - B (h1-4): Navegar a SignUpScreen con Navigator.push
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const SignUpScreen(),
-                            ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Ingresa con tus credenciales de personal autorizado.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: emailCtrl,
+                      focusNode: _emailFocusNode,
+                      onChanged: (value) {
+                        if (_isChecking != null) {
+                          _isChecking!.change(true);
+                          final look = (value.length / 70.0 * 100).clamp(
+                            0.0,
+                            100.0,
                           );
-                        },
+                          _numLook?.value = look;
+                          _typingDebounce?.cancel();
+                          _typingDebounce = Timer(
+                            const Duration(seconds: 3),
+                            () {
+                              if (!mounted) return;
+                              _isChecking?.change(false);
+                            },
+                          );
+                        }
+                      },
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Correo electrónico',
+                        hintText: 'usuario@tecdesoftware.edu.mx',
+                        prefixIcon: Icon(Icons.mail_outline),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: passwordCtrl,
+                      focusNode: _passwordFocusNode,
+                      onChanged: (value) {
+                        if (_isHandsUp != null) {
+                          _isHandsUp!.change(true);
+                        }
+                      },
+                      obscureText: _isObscure,
+                      decoration: InputDecoration(
+                        labelText: 'Contraseña',
+                        hintText: 'Ingresa tu contraseña',
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _isObscure
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: const Color(0xFF64748B),
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _isObscure = !_isObscure;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _showForgotPasswordDialog,
                         child: const Text(
-                          "Regístrate",
+                          '¿Olvidaste tu contraseña?',
                           style: TextStyle(
-                            color: Colors.blue,
-                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0F766E),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 4),
+                    // Botón sólido verde petróleo (#0F766E)
+                    SizedBox(
+                      width: size.width,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: (_isLoading || _isGoogleLoading)
+                            ? null
+                            : _onLogin,
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.2,
+                                ),
+                              )
+                            : const Text('Iniciar sesión'),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Botón secundario blanco con borde sutil "Continuar con Google"
+                    SizedBox(
+                      width: size.width,
+                      height: 48,
+                      child: OutlinedButton.icon(
+                        onPressed: (_isLoading || _isGoogleLoading)
+                            ? null
+                            : _onGoogleLogin,
+                        icon: _isGoogleLoading
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFF0F766E),
+                                ),
+                              )
+                            : const Icon(
+                                Icons.g_mobiledata_rounded,
+                                size: 28,
+                                color: Color(0xFF0F766E),
+                              ),
+                        label: const Text('Continuar con Google'),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    '¿No tienes una cuenta?',
+                    style: TextStyle(color: Color(0xFF64748B)),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                      );
+                    },
+                    child: const Text(
+                      'Regístrate',
+                      style: TextStyle(
+                        color: Color(0xFF0F766E),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

@@ -245,6 +245,14 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF0F766E),
+                  backgroundColor: const Color(0xFFF8FAFC),
+                  side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
                 onPressed: (_isSaving || _isUploadingImage)
                     ? null
                     : _pickAndUploadImage,
@@ -252,7 +260,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                     ? const SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFF0F766E),
+                        ),
                       )
                     : const Icon(Icons.photo_library_outlined),
                 label: Text(
@@ -271,7 +282,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   height: 100,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
             ],
