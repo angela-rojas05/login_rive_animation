@@ -367,7 +367,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'BodegaPro',
+                'Bienvenido a tu bodega',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
