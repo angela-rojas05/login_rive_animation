@@ -5,10 +5,15 @@ import '../supabase_options.dart';
 
 /// Servicio encargado de toda la comunicación HTTP (CRUD) con Spring Boot.
 class ProductService {
-  // Parámetro clave: URL base de la API de Spring Boot (puerto 8090)
-  // - Web / iOS Simulator / macOS / Celular USB (adb reverse): http://localhost:8090
-  // - Emulador Android: http://10.0.2.2:8090
-  static const String baseUrl = 'http://localhost:8090';
+  // Parámetro clave: URLs candidatas de la API de Spring Boot (puerto 8090)
+  // Se prueban automáticamente en orden: USB (adb reverse) -> Wi-Fi local -> Emulador Android
+  static const List<String> _candidateBaseUrls = [
+    'http://localhost:8090',
+    'http://192.168.100.18:8090',
+    'http://10.0.2.2:8090',
+  ];
+
+  static String baseUrl = _candidateBaseUrls.first;
 
   // Catálogo base de categorías en PostgreSQL (id_categoria -> nombre)
   static const Map<int, String> defaultCategories = {
@@ -22,14 +27,31 @@ class ProductService {
     8: 'Despensa',
   };
 
-  /// GET /products — Obtener todos los productos
+  /// GET /products — Obtener todos los productos (con respaldo automático de URL)
   Future<List<dynamic>> fetchProducts() async {
-    final response = await http.get(Uri.parse('$baseUrl/products'));
+    final urlsToTry = <String>[
+      baseUrl,
+      ..._candidateBaseUrls.where((u) => u != baseUrl),
+    ];
 
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+    Object? lastError;
+    for (final url in urlsToTry) {
+      try {
+        final response = await http
+            .get(Uri.parse('$url/products'))
+            .timeout(const Duration(seconds: 3));
+
+        if (response.statusCode == 200) {
+          baseUrl = url;
+          return jsonDecode(response.body);
+        }
+        lastError = Exception('Código de estado: ${response.statusCode}');
+      } catch (e) {
+        lastError = e;
+      }
     }
-    throw Exception('Código de estado: ${response.statusCode}');
+
+    throw Exception(lastError ?? 'No se pudo conectar con Spring Boot');
   }
 
   /// POST /products — Crear un nuevo producto
@@ -122,20 +144,22 @@ class ProductService {
       '$cleanBaseUrl/storage/v1/object/$supabaseBucket/$fileName',
     );
 
-    final response = await http.post(
-      uploadUri,
-      headers: {
-        'apikey': supabaseAnonKey,
-        'Authorization': 'Bearer $supabaseAnonKey',
-        'Content-Type': contentType,
-        'x-upsert': 'true',
-      },
-      body: bytes,
-    );
+    final response = await http
+        .post(
+          uploadUri,
+          headers: {
+            'apikey': supabaseAnonKey,
+            'Authorization': 'Bearer $supabaseAnonKey',
+            'Content-Type': contentType,
+            'x-upsert': 'true',
+          },
+          body: bytes,
+        )
+        .timeout(const Duration(seconds: 20));
 
     if (response.statusCode != 200 && response.statusCode != 201) {
       throw Exception(
-        'Error al subir a Supabase (${response.statusCode}): verifica la política INSERT del bucket "$supabaseBucket".',
+        'Error Supabase (${response.statusCode}): ${response.body}',
       );
     }
 

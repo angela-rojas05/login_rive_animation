@@ -61,10 +61,13 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     try {
       final XFile? picked = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 80,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 75,
       );
       if (picked == null) return;
 
+      if (!mounted) return;
       setState(() {
         _formError = null;
         _isUploadingImage = true;
@@ -139,27 +142,30 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final double dialogWidth = MediaQuery.of(context).size.width * 0.86;
     return AlertDialog(
       title: Text(_isEditing ? 'Editar producto' : 'Nuevo producto'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_formError != null) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(8),
+      content: SizedBox(
+        width: dialogWidth,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_formError != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    _formError!,
+                    style: TextStyle(color: Colors.red.shade700, fontSize: 12.5),
+                  ),
                 ),
-                child: Text(
-                  _formError!,
-                  style: TextStyle(color: Colors.red.shade700, fontSize: 12.5),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
+                const SizedBox(height: 10),
+              ],
             TextField(
               controller: _nameCtrl,
               decoration: InputDecoration(
@@ -277,16 +283,18 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               const SizedBox(height: 10),
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(
-                  _imageUrlCtrl.text.trim(),
-                  height: 100,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                child: SizedBox(
+                  height: 110,
+                  child: Image.network(
+                    _imageUrlCtrl.text.trim(),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ],
           ],
+        ),
         ),
       ),
       actions: [
