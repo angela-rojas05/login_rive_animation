@@ -208,7 +208,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final yahooProvider = OAuthProvider('yahoo.com');
-      yahooProvider.setCustomParameters({'prompt': 'login'});
 
       if (kIsWeb) {
         await FirebaseAuth.instance.signInWithPopup(yahooProvider);
