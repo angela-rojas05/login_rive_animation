@@ -39,6 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
   //5.2 Variable para mostrar el CircularProgressIndicator mientras carga
   bool _isLoading = false;
   bool _isGoogleLoading = false;
+  bool _isYahooLoading = false;
 
   void _showGlobalError() {
     if (!mounted) return;
@@ -185,6 +186,63 @@ class _LoginScreenState extends State<LoginScreen> {
           SnackBar(
             content: const Text(
               'No se pudo iniciar sesión con Google. Inténtalo de nuevo.',
+            ),
+            backgroundColor: Colors.red.shade700,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
+  }
+
+  // Inicio de sesión con Yahoo (OAuthProvider('yahoo.com')) integrado al flujo del osito
+  Future<void> _onYahooLogin() async {
+    FocusScope.of(context).unfocus();
+    _typingDebounce?.cancel();
+    _isChecking?.change(false);
+    _isHandsUp?.change(false);
+    _numLook?.value = 50.0;
+
+    setState(() {
+      _isYahooLoading = true;
+    });
+
+    try {
+      final yahooProvider = OAuthProvider('yahoo.com');
+      yahooProvider.setCustomParameters({'prompt': 'login'});
+
+      if (kIsWeb) {
+        await FirebaseAuth.instance.signInWithPopup(yahooProvider);
+      } else {
+        await FirebaseAuth.instance.signInWithProvider(yahooProvider);
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _isYahooLoading = false;
+      });
+
+      // El osito celebra y después de 2 segundos navega al catálogo
+      _trigSuccess?.fire();
+      await Future.delayed(const Duration(seconds: 2));
+
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const ProductsScreen()),
+      );
+    } catch (e) {
+      debugPrint('Error Yahoo Sign-In: $e');
+      if (!mounted) return;
+      setState(() {
+        _isYahooLoading = false;
+      });
+      _trigFail?.fire();
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text(
+              'No se pudo iniciar sesión con Yahoo. Inténtalo de nuevo.',
             ),
             backgroundColor: Colors.red.shade700,
             behavior: SnackBarBehavior.floating,
@@ -494,7 +552,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: size.width,
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: (_isLoading || _isGoogleLoading)
+                        onPressed:
+                            (_isLoading || _isGoogleLoading || _isYahooLoading)
                             ? null
                             : _onLogin,
                         child: _isLoading
@@ -515,7 +574,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: size.width,
                       height: 48,
                       child: OutlinedButton.icon(
-                        onPressed: (_isLoading || _isGoogleLoading)
+                        onPressed:
+                            (_isLoading || _isGoogleLoading || _isYahooLoading)
                             ? null
                             : _onGoogleLogin,
                         icon: _isGoogleLoading
@@ -533,6 +593,36 @@ class _LoginScreenState extends State<LoginScreen> {
                                 color: Color(0xFF0F766E),
                               ),
                         label: const Text('Continuar con Google'),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Botón secundario "Continuar con Yahoo"
+                    SizedBox(
+                      width: size.width,
+                      height: 48,
+                      child: OutlinedButton.icon(
+                        onPressed:
+                            (_isLoading || _isGoogleLoading || _isYahooLoading)
+                            ? null
+                            : _onYahooLogin,
+                        icon: _isYahooLoading
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFF6001D2),
+                                ),
+                              )
+                            : const Text(
+                                'Y!',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF6001D2),
+                                ),
+                              ),
+                        label: const Text('Continuar con Yahoo'),
                       ),
                     ),
                   ],
